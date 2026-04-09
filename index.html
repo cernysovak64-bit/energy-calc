@@ -241,12 +241,12 @@
                 </div>
                 <div class="form-group">
                     <label for="weight">Вес (кг)</label>
-                    <input type="number" id="weight" value="70" min="40" max="200">
+                    <input type="number" id="weight" value="70" min="40" max="200" step="0.1">
                 </div>
             </div>
             <div class="form-group">
                 <label for="height">Рост (см)</label>
-                <input type="number" id="height" value="175" min="140" max="220">
+                <input type="number" id="height" value="175" min="140" max="220" step="0.1">
             </div>
             <div class="form-group">
                 <label for="activity">Активность</label>
@@ -325,6 +325,50 @@
 </div>
 
 <script>
+    // Валидация полей ввода
+    document.querySelectorAll('input[type="number"][min][max]').forEach(input => {
+        input.addEventListener('input', function() {
+            let value = parseFloat(this.value);
+            const min = parseFloat(this.min);
+            const max = parseFloat(this.max);
+            if (isNaN(value)) return;
+            if (value > max) {
+                this.value = max;
+            }
+        });
+
+        input.addEventListener('blur', function() {
+            const min = parseFloat(this.min);
+            const max = parseFloat(this.max);
+            let value = parseFloat(this.value);
+            
+            if (isNaN(value) || value < min) {
+                this.value = min;
+            }
+            if (value > max) {
+                this.value = max;
+            }
+            calculate();
+        });
+    });
+
+    function attachListeners() {
+        document.getElementById('age').addEventListener('input', calculate);
+        document.getElementById('weight').addEventListener('input', calculate);
+        document.getElementById('height').addEventListener('input', calculate);
+        document.getElementById('activity').addEventListener('change', calculate);
+        
+        document.querySelectorAll('.gender-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                document.querySelectorAll('.gender-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                const radio = this.querySelector('input[type="radio"]');
+                if (radio) radio.checked = true;
+                calculate();
+            });
+        });
+    }
+
     function calculate() {
         const gender = document.querySelector('input[name="gender"]:checked').value;
         const age = parseInt(document.getElementById('age').value) || 30;
@@ -366,30 +410,16 @@
         else if (bmi < 30) position = 70 + ((bmi - 25) / 5) * 15;
         else position = 85 + Math.min(15, ((bmi - 30) / 10) * 15);
         
-        document.getElementById('healthIndicator').style.left = `${Math.min(98, Math.max(2, position))}%`;
-        
+        const indicator = document.getElementById('healthIndicator');
         const warning = document.getElementById('healthWarning');
+        
+        indicator.style.left = `${Math.min(98, Math.max(2, position))}%`;
+        
         if (bmiClass === 'underweight' || bmiClass === 'overweight' || bmiClass === 'obese') {
             warning.classList.add('show');
         } else {
             warning.classList.remove('show');
         }
-    }
-    
-    function attachListeners() {
-        document.getElementById('age').addEventListener('input', calculate);
-        document.getElementById('weight').addEventListener('input', calculate);
-        document.getElementById('height').addEventListener('input', calculate);
-        document.getElementById('activity').addEventListener('change', calculate);
-        
-        document.querySelectorAll('.gender-option').forEach(opt => {
-            opt.addEventListener('click', function() {
-                document.querySelectorAll('.gender-option').forEach(o => o.classList.remove('selected'));
-                this.classList.add('selected');
-                this.querySelector('input[type="radio"]').checked = true;
-                calculate();
-            });
-        });
     }
     
     document.addEventListener('DOMContentLoaded', () => {
